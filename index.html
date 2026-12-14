@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🎂 생일 축하 카드가 도착했어요!</title>
+  <meta name="description" content="생일 축하합니다! 화면을 터치해서 촛불을 불어보세요 ✨" />
+  <meta name="theme-color" content="#14111f" />
+
+  <!-- Spoiler-free Instagram DM / Open Graph link preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="🎂 생일 축하 카드가 도착했어요!" />
+  <meta property="og:description" content="소원을 빌고 화면을 터치해서 촛불을 불어보세요 ✨" />
+  <meta property="og:image" content="https://shinv2255.github.io/birthday/assets/og_preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://shinv2255.github.io/birthday/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="🎂 생일 축하 카드가 도착했어요!" />
+  <meta name="twitter:description" content="소원을 빌고 화면을 터치해서 촛불을 불어보세요 ✨" />
+  <meta name="twitter:image" content="https://shinv2255.github.io/birthday/assets/og_preview.png" />
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="app" class="stage state-idle" aria-label="생일 축하 카드">
+    <div class="cabinet">
+      <!-- Top HUD -->
+      <header class="hud-top">
+        <div id="top-badge" class="pixel-badge">★ HAPPY BIRTHDAY ★</div>
+        <button id="mute-btn" class="pixel-icon-btn" type="button" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">
+          <span id="mute-icon">🔊</span>
+        </button>
+      </header>
+
+      <!-- Pixel Art Canvas Viewport -->
+      <section class="viewport-wrap" id="touch-zone" role="button" tabindex="0" aria-label="화면을 터치하여 초를 부세요">
+        <div class="pixel-frame">
+          <canvas id="scene-canvas" width="180" height="228"></canvas>
+          <div id="flash-overlay" class="flash-overlay" aria-hidden="true"></div>
+          <div id="shock-badge" class="shock-badge hidden" aria-hidden="true">!!</div>
+        </div>
+      </section>
+
+      <!-- Retro RPG Dialog Box -->
+      <section class="dialog-wrap">
+        <div id="dialog-box" class="pixel-dialog">
+          <p id="dialog-main" class="dialog-main">예가인님 생일 축하 합니다</p>
+          <p id="dialog-sub" class="dialog-sub">
+            <span class="blink-dot">▶</span> 화면을 터치하여 초를 부세요
+          </p>
+        </div>
+
+        <div id="action-bar" class="action-bar hidden">
+          <button id="replay-btn" class="pixel-btn" type="button">↻ 초 다시 불기</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
