@@ -748,30 +748,37 @@
     const coatTweed = '#554137';
     const innerTop = '#211917';
 
-    // === 1. BACK HAIR LAYER (long dark wavy hair -> turns white -> thins & falls away!) ===
+    // === 1. BACK HAIR LAYER (sleek crown + lush voluminous S-wave long hair -> thins & falls when aging) ===
     const backHairVolume = 1 - baldness * 0.88;
     if (backHairVolume > 0.06) {
-      const hairHalfW = Math.round(25 * backHairVolume + 12 * (1 - backHairVolume));
-      const hairBot = Math.round(headY + 24 + 44 * backHairVolume);
+      const hairBot = Math.round(headY + 24 + 46 * backHairVolume);
 
-      // Flowing wavy back mass
-      pixelEllipse(cx, headY + 4, Math.round(24 * (0.72 + 0.28 * backHairVolume)), 25, hairDark);
-      for (let y = headY + 6; y < hairBot; y += 2) {
-        const wave = Math.round(Math.sin(y * 0.2 + globalTime * 0.8) * 2 * backHairVolume);
-        const taper = y > hairBot - 10 ? (hairBot - y) / 10 : 1;
-        const w = Math.max(4, Math.round(hairHalfW * taper));
-        px(cx - w + wave, y, w * 2, 2, hairDark);
-        if (w > 8) {
-          px(cx - w + 2 + wave, y, 4, 2, hairMid);
-          px(cx + w - 6 + wave, y, 4, 2, hairMid);
-        }
-      }
-      // Subtle wavy highlight streaks on long hair
-      if (backHairVolume > 0.35) {
-        for (let y = headY + 14; y < hairBot - 8; y += 6) {
-          const wOff = Math.round(Math.sin(y * 0.22) * 2);
-          px(cx - 21 + wOff, y, 2, 4, hairHi);
-          px(cx + 19 + wOff, y, 2, 4, hairHi);
+      // Smooth natural rounded crown dome (NO bulky bump on top!)
+      pixelEllipse(cx, headY - 3, Math.round(21 * (0.76 + 0.24 * backHairVolume)), 20, hairDark);
+      pixelEllipse(cx, headY - 4, Math.round(19 * (0.76 + 0.24 * backHairVolume)), 18, hairMid);
+
+      // Continuous lush voluminous big S-wave hair mass flowing past shoulders
+      for (let y = headY - 2; y < hairBot; y++) {
+        const dy = y - headY;
+        const progress = clamp(dy / Math.max(1, hairBot - headY), 0, 1);
+        // Gentle big S-wave silhouette: fuller at cheeks & shoulders, soft tapered layered tips
+        const sCurve = Math.sin(dy * 0.145) * 2.2 * backHairVolume;
+        const shoulderFull = dy > 16 ? Math.sin(clamp((dy - 16) / 36, 0, 1) * Math.PI) * 5.5 * backHairVolume : 0;
+        const tipTaper = progress > 0.78 ? 1 - (progress - 0.78) / 0.22 * 0.45 : 1;
+        const baseHalfW = (21.5 + shoulderFull) * (0.58 + 0.42 * backHairVolume) * tipTaper;
+        const leftEdge = Math.round(cx - baseHalfW + sCurve);
+        const rightEdge = Math.round(cx + baseHalfW + sCurve * 0.7);
+        const span = Math.max(8, rightEdge - leftEdge);
+
+        px(leftEdge, y, span, 1, hairDark);
+        // Soft wavy inner shading & glossy wave sheen
+        if (span > 16 && backHairVolume > 0.25) {
+          px(leftEdge + 2, y, 4, 1, hairMid);
+          px(rightEdge - 6, y, 4, 1, hairMid);
+          if (Math.sin(dy * 0.22) > 0.45) {
+            px(leftEdge + 3, y, 2, 1, hairHi);
+            px(rightEdge - 5, y, 2, 1, hairHi);
+          }
         }
       }
     }
@@ -846,11 +853,13 @@
       px(cx - 3, headY + 27, 6, 1, skinDeep);
     }
 
-    // === 3. EARS ===
-    pixelEllipse(cx - 19, headY + 4, 3, 5, skinShadow);
-    pixelEllipse(cx - 18, headY + 4, 2, 4, skinBase);
-    pixelEllipse(cx + 19, headY + 4, 3, 5, skinShadow);
-    pixelEllipse(cx + 18, headY + 4, 2, 4, skinBase);
+    // === 3. EARS (hidden naturally beneath lush hair when young, visible when balding!) ===
+    if (baldness > 0.28) {
+      pixelEllipse(cx - 19, headY + 4, 3, 5, skinShadow);
+      pixelEllipse(cx - 18, headY + 4, 2, 4, skinBase);
+      pixelEllipse(cx + 19, headY + 4, 3, 5, skinShadow);
+      pixelEllipse(cx + 18, headY + 4, 2, 4, skinBase);
+    }
 
     // === 4. HEAD & FACE SHAPE ===
     // Delicate soft youthful face (matching photo) -> gaunt cheeks & sagging jowls when aged!
@@ -881,8 +890,8 @@
       pixelEllipse(cx + 11, headY + 8, 4 + puff * 0.5, 3, '#f6a2a2');
     }
 
-    // Warm face highlight (forehead & nose bridge)
-    px(cx - 6, headY - 11, 12, 4, skinHi);
+    // Warm subtle face highlight (nose bridge & gentle forehead sheen)
+    px(cx - 4, headY - 9, 8, 2, skinHi);
     if (candleWarmth > 0.1) {
       // Warm orange candlelight bounce along chin & lower cheeks
       px(cx - 9, headY + 15, 18, 3, `rgba(255, 194, 112, ${0.28 * candleWarmth})`);
@@ -1058,58 +1067,100 @@
       px(cx + 3, mouthY - 2, 1, 2, skinDeep);
     }
 
-    // === 6. FRONT HAIR / CENTER-PARTED CURTAIN BANGS (matching photo!) -> RECEDING BALDING GRANDMA ===
+    // === 6. FRONT HAIR: SLEEK PARTED CROWN + OPEN FOREHEAD + LUSH S-WAVE CURTAIN BANGS (matching photo!) ===
     if (baldness < 0.85) {
       const fKeep = 1 - baldness;
-      // Top parted hair domes (left & right of natural off-center part so forehead & eyebrows show cleanly!)
-      const crownH = Math.round(9 * fKeep);
-      if (crownH > 1) {
-        const liftY = Math.round(baldness * 4);
-        // Left crown dome
-        pixelEllipse(cx - 10, headY - 16 - liftY, Math.round(13 * (0.55 + 0.45 * fKeep)), crownH, hairDark);
-        pixelEllipse(cx - 10, headY - 17 - liftY, Math.round(10 * (0.55 + 0.45 * fKeep)), Math.max(1, crownH - 2), hairMid);
-        // Right crown dome (slightly wider for natural side-center part!)
-        pixelEllipse(cx + 9, headY - 16 - liftY, Math.round(14 * (0.55 + 0.45 * fKeep)), crownH, hairDark);
-        pixelEllipse(cx + 9, headY - 17 - liftY, Math.round(11 * (0.55 + 0.45 * fKeep)), Math.max(1, crownH - 2), hairMid);
-        // Top crown cap connecting them cleanly
-        pixelEllipse(cx, headY - 21 - liftY, Math.round(15 * (0.55 + 0.45 * fKeep)), Math.max(2, Math.round(5 * fKeep)), hairDark);
-        // Natural soft forehead triangle & glossy hair highlights (when young)
-        if (age < 0.45) {
-          px(cx - 2, headY - 12, 3, 4, skinBase); // natural parted forehead peek
-          px(cx - 1, headY - 13, 1, 2, skinShadow); // delicate hair part root
-          px(cx - 13, headY - 19, 6, 2, hairHi);
-          px(cx + 4, headY - 19, 8, 2, hairHi);
+      const partX = cx - 2; // natural slightly off-center 6:4 parting from photo
+      const crownTop = headY - 22 - Math.round(baldness * 3);
+
+      // Sleek natural top hair cap & graceful side-swept open forehead parting (NO puffy double bun!)
+      const partRows = Math.round(37 * fKeep);
+      for (let i = 0; i < partRows; i++) {
+        const y = crownTop + i;
+        // Smooth natural rounded outer head silhouette widening seamlessly into side waves
+        let outerHalf;
+        if (i < 17) {
+          const t = i / 17;
+          outerHalf = Math.round(11 + Math.sqrt(clamp(t, 0, 1)) * 12);
+        } else {
+          const waveOut = Math.sin((i - 17) * 0.2) * 1.4;
+          outerHalf = Math.round(23 + waveOut);
+        }
+        outerHalf = Math.round(outerHalf * (0.68 + 0.32 * fKeep));
+
+        if (i < 7) {
+          // Smooth natural hairline crown (balanced forehead height matching photo!)
+          px(cx - outerHalf, y, outerHalf * 2, 1, hairDark);
+          if (i >= 1 && outerHalf > 7) {
+            px(cx - outerHalf + 3, y, (outerHalf - 3) * 2, 1, hairMid);
+          }
+          // Subtle natural off-center root part line at bottom of cap
+          if (i >= 5 && age < 0.45) {
+            px(partX, y, 1, 1, hairDark);
+          }
+        } else {
+          // Soft arched open forehead with sweeping S-curve curtain bangs framing temples & cheeks
+          const openT = clamp((i - 7) / 13, 0, 1);
+          const arch = Math.pow(openT, 0.54);
+          // Delicate inward cheek-framing swoop
+          const cheekHug = i > 22 ? Math.sin(clamp((i - 22) / 15, 0, 1) * Math.PI) * 2.0 : 0;
+
+          const innerL = Math.round(partX - arch * 14.0 + cheekHug);
+          const innerR = Math.round(partX + 1 + arch * 15.0 - cheekHug);
+          const outerL = cx - outerHalf;
+          const outerR = cx + outerHalf;
+
+          const lw = Math.max(1, innerL - outerL);
+          if (lw > 0) {
+            px(outerL, y, lw, 1, hairDark);
+            if (lw > 4) px(outerL + 2, y, Math.max(2, lw - 4), 1, hairMid);
+          }
+          const rw = Math.max(1, outerR - innerR);
+          if (rw > 0) {
+            px(innerR, y, rw, 1, hairDark);
+            if (rw > 4) px(innerR + 2, y, Math.max(2, rw - 4), 1, hairMid);
+          }
         }
       }
 
-      // Signature sweeping S-curve curtain bangs framing both temples & cheekbones (exact vibe from photo!)
-      const bangLen = Math.round(30 * fKeep);
-      const bangThick = Math.max(1, Math.round(6 * fKeep));
-      // Left sweeping curtain wave
-      for (let i = 0; i < bangLen; i++) {
-        const bx = cx - 4 - Math.round(Math.pow(i / 28, 0.58) * 17);
-        const by = headY - 17 + i;
-        px(bx - bangThick, by, bangThick, 2, hairDark);
-        if (bangThick > 3) px(bx - bangThick + 1, by, 2, 2, hairMid);
-      }
-      // Right sweeping curtain wave
-      for (let i = 0; i < bangLen; i++) {
-        const bx = cx + 2 + Math.round(Math.pow(i / 28, 0.58) * 17);
-        const by = headY - 17 + i;
-        px(bx, by, bangThick, 2, hairDark);
-        if (bangThick > 3) px(bx + 1, by, 2, 2, hairMid);
+      // Delicate silky curved specular shine along the smooth upper crown (young only)
+      if (age < 0.45) {
+        px(cx - 12, crownTop + 4, 5, 1, hairHi);
+        px(cx - 14, crownTop + 5, 4, 1, hairHi);
+        px(cx + 5, crownTop + 4, 6, 1, hairHi);
+        px(cx + 9, crownTop + 5, 5, 1, hairHi);
       }
 
-      // Long front wavy locks resting over her dark brown blazer shoulders!
+      // Seamless continuous front S-wave locks draping richly over her dark brown blazer shoulders!
       if (fKeep > 0.25) {
-        const lockLen = Math.round(40 * fKeep);
-        for (let i = 0; i < lockLen; i += 2) {
-          const sw = Math.round(Math.sin(i * 0.22) * 2);
-          px(cx - 22 + sw, headY + 11 + i, Math.max(2, Math.round(8 * fKeep)), 3, hairDark);
-          px(cx - 20 + sw, headY + 11 + i, Math.max(1, Math.round(3 * fKeep)), 2, hairMid);
+        const lockLen = Math.round(48 * fKeep);
+        for (let i = 0; i < lockLen; i++) {
+          const y = headY + 12 + i;
+          const p = i / Math.max(1, lockLen);
+          const waveL = Math.sin(i * 0.15) * 2.4;
+          const waveR = Math.sin(i * 0.15 + 0.5) * 2.4;
+          const fullness = Math.sin(clamp(p, 0, 1) * Math.PI * 0.85 + 0.25);
+          const thicknessL = Math.max(2, Math.round((8.5 + fullness * 3.5) * fKeep * (p > 0.72 ? 1 - (p - 0.72) / 0.28 * 0.72 : 1)));
+          const thicknessR = Math.max(2, Math.round((9.0 + fullness * 3.5) * fKeep * (p > 0.72 ? 1 - (p - 0.72) / 0.28 * 0.72 : 1)));
 
-          px(cx + 14 + sw, headY + 11 + i, Math.max(2, Math.round(8 * fKeep)), 3, hairDark);
-          px(cx + 16 + sw, headY + 11 + i, Math.max(1, Math.round(3 * fKeep)), 2, hairMid);
+          // Seamless continuation from outerHalf (~23) without cheek notch
+          const lx = Math.round(cx - 23 + waveL + p * 2.5);
+          px(lx, y, thicknessL, 1, hairDark);
+          if (thicknessL > 5) {
+            px(lx + 2, y, Math.max(2, thicknessL - 4), 1, hairMid);
+            if (Math.sin(i * 0.26) > 0.55 && age < 0.45) {
+              px(lx + 3, y, 2, 1, hairHi);
+            }
+          }
+
+          const rx = Math.round(cx + 23 - thicknessR + waveR - p * 2.5);
+          px(rx, y, thicknessR, 1, hairDark);
+          if (thicknessR > 5) {
+            px(rx + 2, y, Math.max(2, thicknessR - 4), 1, hairMid);
+            if (Math.sin(i * 0.26 + 0.8) > 0.55 && age < 0.45) {
+              px(rx + Math.max(2, thicknessR - 5), y, 2, 1, hairHi);
+            }
+          }
         }
       }
     }

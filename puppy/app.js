@@ -764,12 +764,33 @@
       px(mx - 1, y + 8, 3, 1, '#ffb5ca');
     }
 
+    // === CUTE MINI SANTA HAT (nested adorably between both bat ears!) ===
+    const hatJiggle = barkAmt > 0 ? Math.round(Math.sin(globalTime * 36) * 1.5) : 0;
+    // Red conical Santa cap curving jauntily to the right
+    px(x - 6, y - 12, 13, 3, '#d93240');
+    px(x - 5, y - 15, 11, 3, '#e83e4c');
+    px(x - 4, y - 15, 5, 2, '#ff6370'); // bright highlight
+    px(x - 3, y - 18, 9, 3, '#e83e4c');
+    px(x - 1, y - 20, 7, 2, '#d93240');
+    px(x + 2, y - 21, 5, 2, '#c42736');
+    // Drooping tip toward right side
+    px(x + 6, y - 19 + hatJiggle, 3, 3, '#d93240');
+    px(x + 7, y - 17 + hatJiggle, 2, 2, '#b82230');
+    // Fluffy white fur trim band across forehead
+    px(x - 7, y - 10, 15, 3, '#fffdf7');
+    px(x - 6, y - 8, 13, 1, '#dce3ee');
+    px(x - 8, y - 9, 1, 2, '#eef2f8');
+    px(x + 8, y - 9, 1, 2, '#eef2f8');
+    // Bouncy white pom-pom at the tip!
+    pixelEllipse(x + 9, y - 15 + hatJiggle, 2.5, 2.5, '#dce3ee');
+    pixelEllipse(x + 9, y - 15 + hatJiggle, 2, 2, '#ffffff');
+
     // Return approximate local bounding box of the dog for tap hit-testing
     return {
       x: x - 14,
-      y: y - 18,
+      y: y - 22,
       w: 28,
-      h: hugged ? 38 : 47,
+      h: hugged ? 42 : 51,
     };
   }
 
@@ -885,6 +906,66 @@
       px(fx + 3, fy + 6, 1, 1, col);
     }
 
+    // === COZY MINI CHRISTMAS TREE (standing in right background corner!) ===
+    const tx = 148;
+    const treeBaseY = 161;
+    // Small terracotta planter pot
+    px(tx - 5, treeBaseY - 7, 11, 7, '#8f4a32');
+    px(tx - 6, treeBaseY - 9, 13, 2, '#b8684b');
+    px(tx - 4, treeBaseY - 6, 3, 5, '#a85a3e');
+    // Tree trunk
+    px(tx - 1, treeBaseY - 13, 3, 4, '#593522');
+
+    // 3 lush layered pixel pine tiers
+    const tiers = [
+      { topY: treeBaseY - 43, rows: 12, maxHalf: 8 },
+      { topY: treeBaseY - 34, rows: 13, maxHalf: 11 },
+      { topY: treeBaseY - 24, rows: 13, maxHalf: 14 },
+    ];
+    for (const tier of tiers) {
+      for (let r = 0; r < tier.rows; r++) {
+        const half = Math.max(1, Math.round(((r + 1) / tier.rows) * tier.maxHalf));
+        const ry = tier.topY + r;
+        px(tx - half, ry, half * 2 + 1, 1, '#185435');
+        if (half > 2) {
+          px(tx - half + 1, ry, Math.max(2, half * 2 - 2), 1, '#247548');
+        }
+        if (half > 4 && r % 3 === 1) {
+          px(tx - half + 2, ry, Math.max(1, half - 2), 1, '#36995f');
+        }
+      }
+    }
+
+    // Subtle tinsel garland & twinkling pixel ornaments
+    const ornaments = [
+      { ox: -3, oy: -36, col: '#ff5c7c', ph: 0.2 },
+      { ox: 2, oy: -33, col: '#ffe26a', ph: 1.4 },
+      { ox: -6, oy: -26, col: '#8be0ff', ph: 2.3 },
+      { ox: 0, oy: -25, col: '#ff5c7c', ph: 3.5 },
+      { ox: 6, oy: -24, col: '#ffe26a', ph: 0.8 },
+      { ox: -8, oy: -16, col: '#ffe26a', ph: 2.8 },
+      { ox: -2, oy: -17, col: '#ff9ec2', ph: 4.1 },
+      { ox: 4, oy: -15, col: '#8be0ff', ph: 1.1 },
+      { ox: 9, oy: -14, col: '#ff5c7c', ph: 3.0 },
+    ];
+    for (const o of ornaments) {
+      const glow = Math.sin(globalTime * 4.2 + o.ph) > -0.15;
+      px(tx + o.ox, treeBaseY + o.oy, 2, 2, glow ? o.col : '#7a6855');
+      if (glow) {
+        px(tx + o.ox, treeBaseY + o.oy, 1, 1, '#fffbe8');
+      }
+    }
+
+    // Glowing golden pixel star on top of the mini tree!
+    const starTwinkle = Math.sin(globalTime * 5) > 0;
+    const sy = treeBaseY - 46;
+    ctx.fillStyle = starTwinkle ? 'rgba(255, 232, 118, 0.35)' : 'rgba(255, 215, 90, 0.2)';
+    ctx.fillRect(tx - 4, sy - 3, 9, 9);
+    px(tx, sy - 2, 1, 5, '#ffe46b');
+    px(tx - 2, sy, 5, 1, '#ffe46b');
+    px(tx - 1, sy - 1, 3, 3, '#fff6a8');
+    px(tx, sy, 1, 1, '#ffffff');
+
     if (candleWarmth > 0.05) {
       const grad = ctx.createRadialGradient(90, 142, 8, 90, 128, 92);
       grad.addColorStop(0, `rgba(255, 198, 92, ${0.34 * candleWarmth})`);
@@ -926,23 +1007,31 @@
     const coatTweed = '#554137';
     const innerTop = '#211917';
 
-    // 1. Back long wavy hair
-    pixelEllipse(headX, headY + 4, 24, 25, hairDark);
-    const hairBot = headY + 68;
-    for (let y = headY + 6; y < hairBot; y += 2) {
-      const wave = Math.round(Math.sin(y * 0.2 + globalTime * 0.8) * 2);
-      const taper = y > hairBot - 10 ? (hairBot - y) / 10 : 1;
-      const w = Math.max(4, Math.round(25 * taper));
-      px(headX - w + wave, y, w * 2, 2, hairDark);
-      if (w > 8) {
-        px(headX - w + 2 + wave, y, 4, 2, hairMid);
-        px(headX + w - 6 + wave, y, 4, 2, hairMid);
+    // 1. Back sleek crown + lush voluminous big S-wave hair (matching photo!)
+    const hairBot = headY + 70;
+    pixelEllipse(headX, headY - 3, 21, 20, hairDark);
+    pixelEllipse(headX, headY - 4, 19, 18, hairMid);
+
+    for (let y = headY - 2; y < hairBot; y++) {
+      const dy = y - headY;
+      const progress = clamp(dy / Math.max(1, hairBot - headY), 0, 1);
+      const sCurve = Math.sin(dy * 0.145) * 2.2;
+      const shoulderFull = dy > 16 ? Math.sin(clamp((dy - 16) / 36, 0, 1) * Math.PI) * 5.5 : 0;
+      const tipTaper = progress > 0.78 ? 1 - (progress - 0.78) / 0.22 * 0.45 : 1;
+      const baseHalfW = (21.5 + shoulderFull) * tipTaper;
+      const leftEdge = Math.round(headX - baseHalfW + sCurve);
+      const rightEdge = Math.round(headX + baseHalfW + sCurve * 0.7);
+      const span = Math.max(8, rightEdge - leftEdge);
+
+      px(leftEdge, y, span, 1, hairDark);
+      if (span > 16) {
+        px(leftEdge + 2, y, 4, 1, hairMid);
+        px(rightEdge - 6, y, 4, 1, hairMid);
+        if (Math.sin(dy * 0.22) > 0.45) {
+          px(leftEdge + 3, y, 2, 1, hairHi);
+          px(rightEdge - 5, y, 2, 1, hairHi);
+        }
       }
-    }
-    for (let y = headY + 14; y < hairBot - 8; y += 6) {
-      const wOff = Math.round(Math.sin(y * 0.22) * 2);
-      px(headX - 21 + wOff, y, 2, 4, hairHi);
-      px(headX + 19 + wOff, y, 2, 4, hairHi);
     }
 
     // 2. Oversized dark brown wool blazer
@@ -980,11 +1069,7 @@
     px(headX - 7, headY + 16, 14, 13, skinShadow);
     px(headX - 5, headY + 19, 10, 9, skinBase);
 
-    // Ears
-    pixelEllipse(headX - 19, headY + 4, 3, 5, skinShadow);
-    pixelEllipse(headX - 18, headY + 4, 2, 4, skinBase);
-    pixelEllipse(headX + 19, headY + 4, 3, 5, skinShadow);
-    pixelEllipse(headX + 18, headY + 4, 2, 4, skinBase);
+    // (Ears naturally covered beneath her long wavy hair, matching photo)
 
     // Soft youthful face
     pixelEllipse(headX, headY, 19, 20, skinShadow);
@@ -1001,7 +1086,7 @@
       pixelEllipse(headX + 11, headY + 8, 4 + puff * 0.5, 3, '#f6a2a2');
     }
 
-    px(headX - 6, headY - 11, 12, 4, skinHi);
+    px(headX - 4, headY - 9, 8, 2, skinHi);
     if (candleWarmth > 0.1) {
       px(headX - 9, headY + 15, 18, 3, `rgba(255, 194, 112, ${0.26 * candleWarmth})`);
     }
@@ -1101,34 +1186,82 @@
       px(headX + 4, mouthY - 1, 1, 1, '#c78a7a');
     }
 
-    // Center-parted dark wavy front hair & curtain bangs
-    pixelEllipse(headX - 10, headY - 16, 13, 9, hairDark);
-    pixelEllipse(headX - 10, headY - 17, 10, 7, hairMid);
-    pixelEllipse(headX + 9, headY - 16, 14, 9, hairDark);
-    pixelEllipse(headX + 9, headY - 17, 11, 7, hairMid);
-    pixelEllipse(headX, headY - 21, 15, 5, hairDark);
-    px(headX - 2, headY - 12, 3, 4, skinBase);
-    px(headX - 1, headY - 13, 1, 2, skinShadow);
-    px(headX - 13, headY - 19, 6, 2, hairHi);
-    px(headX + 4, headY - 19, 8, 2, hairHi);
+    // Sleek natural crown + open 6:4 parted forehead + lush S-wave curtain bangs (matching photo!)
+    const partX = headX - 2;
+    const crownTop = headY - 22;
 
-    for (let i = 0; i < 30; i++) {
-      const bxL = headX - 4 - Math.round(Math.pow(i / 28, 0.58) * 17);
-      const bxR = headX + 2 + Math.round(Math.pow(i / 28, 0.58) * 17);
-      const by = headY - 17 + i;
-      px(bxL - 6, by, 6, 2, hairDark);
-      px(bxL - 5, by, 2, 2, hairMid);
-      px(bxR, by, 6, 2, hairDark);
-      px(bxR + 1, by, 2, 2, hairMid);
+    for (let i = 0; i < 37; i++) {
+      const y = crownTop + i;
+      let outerHalf;
+      if (i < 17) {
+        const t = i / 17;
+        outerHalf = Math.round(11 + Math.sqrt(clamp(t, 0, 1)) * 12);
+      } else {
+        const waveOut = Math.sin((i - 17) * 0.2) * 1.4;
+        outerHalf = Math.round(23 + waveOut);
+      }
+
+      if (i < 7) {
+        px(headX - outerHalf, y, outerHalf * 2, 1, hairDark);
+        if (i >= 1 && outerHalf > 7) {
+          px(headX - outerHalf + 3, y, (outerHalf - 3) * 2, 1, hairMid);
+        }
+        if (i >= 5) {
+          px(partX, y, 1, 1, hairDark);
+        }
+      } else {
+        const openT = clamp((i - 7) / 13, 0, 1);
+        const arch = Math.pow(openT, 0.54);
+        const cheekHug = i > 22 ? Math.sin(clamp((i - 22) / 15, 0, 1) * Math.PI) * 2.0 : 0;
+
+        const innerL = Math.round(partX - arch * 14.0 + cheekHug);
+        const innerR = Math.round(partX + 1 + arch * 15.0 - cheekHug);
+        const outerL = headX - outerHalf;
+        const outerR = headX + outerHalf;
+
+        const lw = Math.max(1, innerL - outerL);
+        if (lw > 0) {
+          px(outerL, y, lw, 1, hairDark);
+          if (lw > 4) px(outerL + 2, y, Math.max(2, lw - 4), 1, hairMid);
+        }
+        const rw = Math.max(1, outerR - innerR);
+        if (rw > 0) {
+          px(innerR, y, rw, 1, hairDark);
+          if (rw > 4) px(innerR + 2, y, Math.max(2, rw - 4), 1, hairMid);
+        }
+      }
     }
 
-    // Long wavy locks over shoulders
-    for (let i = 0; i < 40; i += 2) {
-      const sw = Math.round(Math.sin(i * 0.22) * 2);
-      px(headX - 22 + sw, headY + 11 + i, 8, 3, hairDark);
-      px(headX - 20 + sw, headY + 11 + i, 3, 2, hairMid);
-      px(headX + 14 + sw, headY + 11 + i, 8, 3, hairDark);
-      px(headX + 16 + sw, headY + 11 + i, 3, 2, hairMid);
+    // Subtle silky upper crown shine
+    px(headX - 12, crownTop + 4, 5, 1, hairHi);
+    px(headX - 14, crownTop + 5, 4, 1, hairHi);
+    px(headX + 5, crownTop + 4, 6, 1, hairHi);
+    px(headX + 9, crownTop + 5, 5, 1, hairHi);
+
+    // Seamless continuous front S-wave locks draping smoothly over shoulders
+    const lockLen = 48;
+    for (let i = 0; i < lockLen; i++) {
+      const y = headY + 12 + i;
+      const p = i / lockLen;
+      const waveL = Math.sin(i * 0.15) * 2.4;
+      const waveR = Math.sin(i * 0.15 + 0.5) * 2.4;
+      const fullness = Math.sin(clamp(p, 0, 1) * Math.PI * 0.85 + 0.25);
+      const thicknessL = Math.max(2, Math.round((8.5 + fullness * 3.5) * (p > 0.72 ? 1 - (p - 0.72) / 0.28 * 0.72 : 1)));
+      const thicknessR = Math.max(2, Math.round((9.0 + fullness * 3.5) * (p > 0.72 ? 1 - (p - 0.72) / 0.28 * 0.72 : 1)));
+
+      const lx = Math.round(headX - 23 + waveL + p * 2.5);
+      px(lx, y, thicknessL, 1, hairDark);
+      if (thicknessL > 5) {
+        px(lx + 2, y, Math.max(2, thicknessL - 4), 1, hairMid);
+        if (Math.sin(i * 0.26) > 0.55) px(lx + 3, y, 2, 1, hairHi);
+      }
+
+      const rx = Math.round(headX + 23 - thicknessR + waveR - p * 2.5);
+      px(rx, y, thicknessR, 1, hairDark);
+      if (thicknessR > 5) {
+        px(rx + 2, y, Math.max(2, thicknessR - 4), 1, hairMid);
+        if (Math.sin(i * 0.26 + 0.8) > 0.55) px(rx + Math.max(2, thicknessR - 5), y, 2, 1, hairHi);
+      }
     }
 
     // Optional front hugging arm helper returned so caller draws arm OVER puppy cleanly!
@@ -1380,9 +1513,9 @@
     // Cute interactive cues in IDLE
     if (state === STATES.IDLE) {
       const bob = Math.round(Math.sin(globalTime * 4.5) * 2);
-      // "TAP!" near cake
+      // "TAP!" near right side of cake on table (cleanly below the mini Christmas tree!)
       const tx = 132;
-      const ty = 152 + bob;
+      const ty = 177 + bob;
       px(tx, ty, 32, 13, '#1f162e');
       px(tx + 1, ty + 1, 30, 11, '#fff8eb');
       px(tx + 2, ty + 2, 28, 9, '#ff5f87');
@@ -1405,8 +1538,8 @@
       px(tx + 26, ty + 4, 1, 3, '#fffbe6');
       px(tx + 26, ty + 8, 1, 1, '#fffbe6');
 
-      // Subtle bouncing pink heart above puppy so users know puppy is pettable/tappable!
-      drawPixelHeart(34, 127 - bob, '#ff8fb1', false);
+      // Subtle bouncing pink heart above Santa-hat puppy so users know puppy is pettable!
+      drawPixelHeart(34, 123 - bob, '#ff8fb1', false);
     }
   }
 
